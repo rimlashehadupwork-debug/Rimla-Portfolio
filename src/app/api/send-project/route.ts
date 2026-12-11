@@ -83,11 +83,8 @@ export async function POST(request: Request) {
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) {
-    console.error(
-      "Project blueprint email is not configured. Set RESEND_API_KEY and RESEND_FROM_EMAIL.",
-    );
+  if (!apiKey) {
+    console.error("Project blueprint email is not configured. Set RESEND_API_KEY.");
     return Response.json(
       {
         error:
@@ -127,29 +124,21 @@ export async function POST(request: Request) {
   let result: Awaited<ReturnType<typeof resend.emails.send>>;
   try {
     result = await resend.emails.send({
-      from,
-      to: "rimlashehad@gmail.com",
+      from: "Rimla Portfolio <onboarding@resend.dev>",
+      to: process.env.CONTACT_EMAIL || "rimlashehad@gmail.com",
       replyTo: blueprint.email,
       subject: `Project blueprint: ${blueprint.projectType}`,
       text: message,
     });
   } catch (error) {
-    console.error(
-      "Resend request failed:",
-      error instanceof Error ? error.message : "Unknown provider error",
-    );
-    return Response.json(
-      { error: "We couldn't send your blueprint right now. Please try again shortly." },
-      { status: 502 },
-    );
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Resend request failed:", errorMessage);
+    return Response.json({ error: errorMessage }, { status: 502 });
   }
 
   if (result.error) {
     console.error("Resend rejected the project blueprint:", result.error.message);
-    return Response.json(
-      { error: "We couldn't send your blueprint right now. Please try again shortly." },
-      { status: 502 },
-    );
+    return Response.json({ error: result.error.message }, { status: 502 });
   }
 
   return Response.json({ ok: true });

@@ -22,11 +22,12 @@ The project scope wizard sends submissions through the `/api/send-project` route
 using Resend. Copy `.env.example` to `.env.local`, then set:
 
 - `RESEND_API_KEY` from your Resend dashboard.
-- `RESEND_FROM_EMAIL` to a sender address verified with Resend.
+- `CONTACT_EMAIL` (optional) to override the recipient; it defaults to
+  `rimlashehad@gmail.com`. The sender uses Resend's free-tier
+  `Rimla Portfolio <onboarding@resend.dev>` address.
 
-Submissions are delivered to `rimlashehad@gmail.com`; the visitor's email is
-set as the reply-to address. Add the same environment variables to your
-deployment settings. Do not commit `.env.local`.
+The visitor's email is set as the reply-to address. Add the same environment
+variables to your deployment settings. Do not commit `.env.local`.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
